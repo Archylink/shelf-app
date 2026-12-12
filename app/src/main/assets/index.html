@@ -46,6 +46,7 @@ main{padding:14px 16px 40px;max-width:720px;margin:0 auto}
 .row{display:flex;gap:12px}
 .card .row>div:last-child{min-width:0;flex:1}
 .inline-edit>*{min-width:0}
+.inline-edit.wr>select{min-width:112px}
 .cover{width:68px;height:90px;border-radius:5px 9px 9px 5px;object-fit:cover;background:var(--card2);flex-shrink:0;border-left:5px solid var(--border);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .cover[data-pf="PS4"]{border-left-color:#3d6bff}
 .cover[data-pf="PS5"]{border-left-color:var(--pf5)}
@@ -137,6 +138,7 @@ html.px img{image-rendering:pixelated}
   <div class="tabs">
     <div class="tab active" data-tab="shelf"><span class="ico-t" data-ic="shelf"></span>Полка<span class="cnt" id="cnt-shelf">0</span></div>
     <div class="tab" data-tab="digital"><span class="ico-t" data-ic="digital"></span>Цифра<span class="cnt" id="cnt-digital">0</span></div>
+    <div class="tab" data-tab="consoles"><span class="ico-t" data-ic="console"></span>Консоли<span class="cnt" id="cnt-consoles">0</span></div>
     <div class="tab" data-tab="wish"><span class="ico-t" data-ic="wish"></span>Желаемое<span class="cnt" id="cnt-wish">0</span></div>
     <div class="tab" data-tab="stats"><span class="ico-t" data-ic="stats"></span>Аналитика</div>
     <div class="tab" data-tab="calendar"><span class="ico-t" data-ic="calendar"></span>Календарь<span class="cnt" id="cnt-calendar">0</span></div>
@@ -165,6 +167,7 @@ html.px img{image-rendering:pixelated}
     <style>.rndbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow);font:inherit;transition:border-color .15s,transform .1s}.rndbtn *{pointer-events:none}.rndbtn:hover{border-color:var(--accent)}.rndbtn:active{transform:scale(.99)}.rndic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}.rndic svg{width:26px;height:26px;transition:transform .25s}.rndbtn:active .rndic svg{transform:rotate(25deg)}.rndtx{flex:1;min-width:0}.rndt{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}.rnds{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.rndgo{flex:0 0 auto;width:18px;height:18px;color:var(--muted)}</style><button class="rndbtn" id="btnRandom" type="button"><span class="rndic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg></span><span class="rndtx"><span class="rndt">Во что играть?</span><span class="rnds" id="rndSub">Подберу игру с полки</span></span><svg class="rndgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button> <button class="mv" id="btnTheme" style="margin-bottom:8px">🌓 Тема</button> <button class="mv" id="btnSound" style="margin-bottom:8px">🔊 Звук</button>
     <button class="mv" id="btnExport" style="margin-bottom:8px">💾 Копия коллекции (CSV)</button>
     <button class="mv" id="btnBackup" style="margin-bottom:8px">⬇️ Сохранить копию в файл</button> <label class="mv" style="margin-bottom:8px;display:inline-block">⬆️ Загрузить копию<input type="file" accept=".json,application/json" id="restoreFile" hidden></label>
+    <button class="mv" id="btnBackupDrive" style="margin-bottom:8px">Отправить копию на Google Диск</button>
     <button class="mv" id="btnCollage" style="margin-bottom:8px">Коллаж полки</button>
     <button class="addbtn" id="btnAddGame">+ Добавить диск</button>
     <div id="gameForm" style="display:none" class="form">
@@ -201,6 +204,29 @@ html.px img{image-rendering:pixelated}
     <div class="meta" style="text-align:center;margin-top:12px">Обложки: <a href="https://rawg.io" target="_blank" rel="noopener" style="color:var(--accent)">RAWG</a></div>
   </section>
 
+<style>
+.cs-bar{margin-bottom:8px}
+.cs-card .row{align-items:flex-start}
+.cs-ph{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--card2);flex:0 0 72px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:zoom-in}
+.cs-ph.empty{cursor:default;padding:0;text-align:center}.cs-ph svg{width:30px;height:30px}
+.cs-name{font-weight:700;font-size:16px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cs-seg{display:flex;gap:4px;background:var(--card2);padding:4px;border-radius:999px;margin-bottom:10px}
+.cs-seg button{flex:1;border:0;border-radius:999px;padding:9px 6px;background:transparent;color:var(--muted);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.cs-seg button.on{background:var(--accent);color:#fff}
+.cs-g{margin:16px 2px 8px;font-weight:700;font-size:14px;color:var(--accent2)}
+.cs-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cs-form label{display:block;font-size:12px;opacity:.7;margin:8px 0 3px}
+.cs-form .two{display:flex;gap:8px}.cs-form .two>div{flex:1;min-width:0}
+.cs-form input,.cs-form select,.cs-form textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid transparent;background:var(--card2);color:var(--text);font-size:15px;font-family:inherit}
+.cs-form textarea{min-height:64px;resize:vertical}
+</style>
+<section class="section" id="consoles">
+  <input class="searchbox" id="searchCs" placeholder="Поиск по консолям и аксессуарам...">
+  <div class="cs-seg"><button id="csHave" class="on" type="button">Имеется</button><button id="csWant" type="button">Желаемое</button></div>
+  <div id="csBar" class="cs-bar"></div>
+  <button class="addbtn" id="btnAddCs">+ Добавить устройство</button>
+  <div id="csList"></div>
+</section>
   <section class="section" id="wish">
     <small class="hint">Игры, которые хочешь купить — список не привязан к сериям.</small>
     <input class="searchbox" id="searchWish" placeholder="Поиск в желаемом...">
@@ -424,7 +450,7 @@ const DISC_MAP={"007 First Light": ["2026-05-26", 0], "Alters": ["2026-11-20", 1
 function discOf(g){if(g.discDate)return [g.discDate,0];return DISC_MAP[g.title]||null;}
 const PL_MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 function playRow(g,attr){ if(g.progress!=='Играю') return ''; const p=Number(g.pct)||0;
-  return `<div class="inline-edit" style="align-items:center;gap:8px"><input type="range" min="0" max="100" step="5" value="${p}" ${attr}="pct" data-id="${g.id}" style="flex:1;min-width:90px"><span class="meta" style="min-width:34px">${p}%</span><input type="month" ${attr}="startDate" data-id="${g.id}" value="${esc(g.startDate||'')}" title="Начал играть" style="min-width:150px;font:inherit"></div>`; }
+  return `<div class="inline-edit" style="align-items:center;gap:8px;flex-wrap:wrap"><input type="range" min="0" max="100" step="5" value="${p}" ${attr}="pct" data-id="${g.id}" style="flex:1 1 110px;min-width:90px"><span class="meta" style="min-width:34px">${p}%</span><input type="month" ${attr}="startDate" data-id="${g.id}" value="${esc(g.startDate||'')}" title="Начал играть" style="flex:1 1 140px;min-width:0;max-width:100%;box-sizing:border-box;font:inherit"></div>`; }
 function playMeta(g){ if(g.progress!=='Играю') return ''; const m=/^(\d{4})-(\d{2})$/.exec(g.startDate||''); const bits=[]; if(g.pct) bits.push(g.pct+'%'); if(m) bits.push('с '+PL_MON[+m[2]-1]+' '+m[1]); return bits.length?`<div class="meta">${bits.join(' · ')}</div>`:''; }
 function discRu(g){const d=discOf(g);if(!d)return '';const m=d[0].match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]+(d[1]?' ❓':''):'';}
 function seriesOf(g){return g.series||detectSeries(g.title)||'';}
@@ -847,6 +873,15 @@ const LocalDB=(()=>{
   };
   return api;
 })();
+async function backupShare(){
+  const out={app:'polka',v:1,date:new Date().toISOString()};
+  for(const n of ['games','wishlist','calendar','covers','digital']) out[n]=await LocalDB.rawAll(n);
+  const name='polka-'+new Date().toISOString().slice(0,10)+'.json';
+  if(window.AndroidSave&&AndroidSave.shareFile){
+    const bytes=new TextEncoder().encode(JSON.stringify(out)); let bin=''; for(let i=0;i<bytes.length;i+=32768) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+    AndroidSave.shareFile(name,'application/json',btoa(bin));
+  } else backupFile();
+}
 async function backupFile(){
   const out={app:'polka',v:1,date:new Date().toISOString()};
   for(const n of ['games','wishlist','calendar','covers','digital']) out[n]=await LocalDB.rawAll(n);
@@ -1192,7 +1227,7 @@ function toggleTheme(){
   const cur=document.documentElement.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
   const n=cur==='dark'?'light':'dark'; applyTheme(n); try{localStorage.setItem('theme',n);}catch(e){}
 }
-document.addEventListener('click',e=>{ const id=e.target&&e.target.id; if(id==='btnExport') openExport(); else if(id==='btnBackup') backupFile(); else if(id==='btnRandom') openRandom(); else if(id==='btnTheme') themeTap(); else if(id==='btnSound') toggleSound(); });
+document.addEventListener('click',e=>{ const id=e.target&&e.target.id; if(id==='btnExport') openExport(); else if(id==='btnBackup') backupFile(); else if(id==='btnBackupDrive') backupShare(); else if(id==='btnRandom') openRandom(); else if(id==='btnTheme') themeTap(); else if(id==='btnSound') toggleSound(); });
 function openEditor(g){
   const w=document.createElement('div'); w.className='mback';
   const f=(k,l,ph)=>`<label>${l}</label><input id="ed_${k}" value="${esc(g[k]||'')}" placeholder="${ph||''}">`;
@@ -1687,7 +1722,7 @@ function openVoxel(){
   const bs='position:absolute;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,28,.55);display:flex;align-items:center;justify-content:center;z-index:3;';
   const sf='env(safe-area-inset-bottom,0px)', topy='top:calc(12px + env(safe-area-inset-top,0px))';
   Wd.innerHTML=`<canvas id="vxC" style="display:block;width:100%;height:100%"></canvas>
-  <div id="vxHurt" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(200,0,0,0) 40%,rgba(200,0,0,.55) 100%);opacity:0;transition:opacity .25s;z-index:2"></div>
+  <div id="vxHurt" style="position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(200,0,0,0) 40%,rgba(200,0,0,.55) 100%);opacity:0;transition:opacity .25s;z-index:2"></div>
   <div style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;z-index:2"><div style="position:absolute;left:8px;top:0;width:2px;height:18px;background:rgba(255,255,255,.8)"></div><div style="position:absolute;top:8px;left:0;height:2px;width:18px;background:rgba(255,255,255,.8)"></div></div>
   <div id="vxHud" style="position:absolute;left:12px;top:calc(16px + env(safe-area-inset-top,0px));color:#fff;font:700 14px system-ui,sans-serif;text-shadow:0 1px 3px #000;z-index:2;pointer-events:none"></div>
   <div id="vxBan" style="position:absolute;left:0;right:0;top:22%;text-align:center;color:#fff;font:800 20px system-ui,sans-serif;text-shadow:0 2px 6px #000;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s;padding:0 16px"></div>
@@ -1704,7 +1739,7 @@ function openVoxel(){
   <style>@keyframes vxr{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}</style>
   <div id="vxTap" style="position:absolute;width:56px;height:56px;border-radius:50%;border:3px solid #fff;pointer-events:none;opacity:0;z-index:2"></div>
   <div id="vxOne" style="display:none;--bz:1.2"></div>
-  <div id="vxM" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,16,.6);padding:16px;z-index:6;overflow:auto"></div>`;
+  <div id="vxM" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,16,.6);padding:16px;z-index:6;overflow:auto"></div>`;
   document.body.appendChild(Wd);
   const cv=Wd.querySelector('#vxC'), $=id=>Wd.querySelector('#'+id), MENU=$('vxM');
   const gl=cv.getContext('webgl',{antialias:false,alpha:false})||cv.getContext('experimental-webgl');
@@ -2462,7 +2497,7 @@ function openSurvivor(){
   const W=document.createElement('div'); W.id='svBox';
   W.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;background:#0b0e1a;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden';
   const sb='position:absolute;top:calc(34px + env(safe-area-inset-top,0px));width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:18px;z-index:2;';
-  W.innerHTML=`<canvas style="display:block;width:100%;height:100%"></canvas><button id="svP" style="${sb}right:68px">⏸</button><button id="svX" style="${sb}right:16px">✕</button><style>#svBox .mbox{background:#0a0d1c!important;border:1px solid #2de2e6!important;box-shadow:0 0 22px rgba(45,226,230,.35),inset 0 0 18px rgba(255,62,165,.12)!important;color:#e6faff!important;border-radius:10px!important}#svBox .mbox h3{color:#2de2e6;text-shadow:0 0 8px #2de2e6,2px 0 #ff3ea5;letter-spacing:.5px}#svBox .mbox .meta{color:#8fb2c8!important}#svBox .mbox button{background:#10162e!important;color:#e6faff!important;border:1px solid #ff3ea5!important;border-radius:8px!important;box-shadow:0 0 8px rgba(255,62,165,.3)}#svBox .mbox .ok{border-color:#2de2e6!important;box-shadow:0 0 10px rgba(45,226,230,.5)!important}</style><div id="svM" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,16,.74);padding:16px;z-index:3;overflow:auto"></div>`;
+  W.innerHTML=`<canvas style="display:block;width:100%;height:100%"></canvas><button id="svP" style="${sb}right:68px">⏸</button><button id="svX" style="${sb}right:16px">✕</button><style>#svBox .mbox{background:#0a0d1c!important;border:1px solid #2de2e6!important;box-shadow:0 0 22px rgba(45,226,230,.35),inset 0 0 18px rgba(255,62,165,.12)!important;color:#e6faff!important;border-radius:10px!important}#svBox .mbox h3{color:#2de2e6;text-shadow:0 0 8px #2de2e6,2px 0 #ff3ea5;letter-spacing:.5px}#svBox .mbox .meta{color:#8fb2c8!important}#svBox .mbox button{background:#10162e!important;color:#e6faff!important;border:1px solid #ff3ea5!important;border-radius:8px!important;box-shadow:0 0 8px rgba(255,62,165,.3)}#svBox .mbox .ok{border-color:#2de2e6!important;box-shadow:0 0 10px rgba(45,226,230,.5)!important}</style><div id="svM" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,16,.74);padding:16px;z-index:3;overflow:auto"></div>`;
   document.body.appendChild(W);
   const cv=W.querySelector('canvas'), ctx=cv.getContext('2d'), MENU=W.querySelector('#svM');
   let VW=1,VH=1,DPR=1;
@@ -2838,14 +2873,14 @@ function openShadow(){
   <button id="shP" style="${sb}right:68px">⏸</button><button id="shX" style="${sb}right:16px">✕</button>
   <div id="shC">
    <div id="shPad" style="position:absolute;left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:140px;height:140px;border-radius:50%;background:rgba(43,29,18,.32);border:2px solid rgba(243,228,184,.45);z-index:2;touch-action:none">
-    <div style="position:absolute;inset:0;pointer-events:none;color:rgba(243,228,184,.55);font-size:14px"><span style="position:absolute;left:62px;top:4px">▲</span><span style="position:absolute;left:62px;bottom:4px">▼</span><span style="position:absolute;left:8px;top:61px">◀</span><span style="position:absolute;right:8px;top:61px">▶</span></div>
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;color:rgba(243,228,184,.55);font-size:14px"><span style="position:absolute;left:62px;top:4px">▲</span><span style="position:absolute;left:62px;bottom:4px">▼</span><span style="position:absolute;left:8px;top:61px">◀</span><span style="position:absolute;right:8px;top:61px">▶</span></div>
     <div id="shKnob" style="position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:rgba(43,29,18,.8);border:2px solid rgba(243,228,184,.65);pointer-events:none"></div></div>
    <button data-k="atk" style="${cb}right:14px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:88px;height:88px;font-size:34px;background:rgba(161,36,26,.85)">🗡</button>
    <button data-k="jump" style="${cb}right:112px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:72px;height:72px;font-size:30px">⤒</button>
    <button id="shIt" style="${cb}right:22px;bottom:calc(128px + env(safe-area-inset-bottom,0px));width:60px;height:60px;font-size:24px;line-height:1">🔪</button>
    <button data-k="grap" id="shG" style="${cb}right:108px;bottom:calc(116px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:26px;display:none;background:rgba(201,162,74,.85);color:#2b1d12">🪝</button>
   </div>
-  <div id="shM" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(50,32,12,.72);padding:16px;z-index:3"></div>`;
+  <div id="shM" style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(50,32,12,.72);padding:16px;z-index:3"></div>`;
   document.body.appendChild(W);
   const cv=W.querySelector('canvas'), ctx=cv.getContext('2d'), MENU=W.querySelector('#shM');
   let VW=1,VH=1,DPR=1,SC=1;
@@ -3845,7 +3880,7 @@ function openDungeon(){
    <button data-k="spec" id="dgSp" style="${cb}right:22px;bottom:calc(128px + ${BI});width:62px;height:62px;font-size:26px">💿</button>
    <button data-k="pot" id="dgPo" style="${cb}right:100px;bottom:calc(112px + ${BI});width:54px;height:54px;font-size:22px">🧪</button>
   </div>
-  <div id="dgM" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(50,32,12,.74);padding:14px;z-index:3;overflow:auto"></div>`;
+  <div id="dgM" style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(50,32,12,.74);padding:14px;z-index:3;overflow:auto"></div>`;
   document.body.appendChild(W);
   const cv=W.querySelector('canvas'), MENU=W.querySelector('#dgM'); let ctx=cv.getContext('2d'); const CTX0=ctx;
   let VW=1,VH=1,DPR=1,SC=1,OX=0,OY=0;
@@ -4762,10 +4797,10 @@ function openWrapped(){
 #wrBox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:130;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg,#14110f);transition:background .5s;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
 #wrBox .wr-prog{display:flex;gap:5px;position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}
 #wrBox .wr-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
-#wrBox .wr-prog i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+#wrBox .wr-prog i b{position:absolute;top:0;left:0;right:0;bottom:0;background:#fff;transform-origin:left;transform:scaleX(0)}
 #wrBox .wr-prog i.on b{transform:scaleX(1)}
 #wrX{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:calc(26px + env(safe-area-inset-top,0px));width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;z-index:3}
-#wrBox .wr-s{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(70px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));box-sizing:border-box;max-width:560px;margin:0 auto;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .35s,transform .35s}
+#wrBox .wr-s{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:calc(70px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));box-sizing:border-box;max-width:560px;margin:0 auto;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .35s,transform .35s}
 #wrBox .wr-s.on{opacity:1;transform:none;pointer-events:auto}
 #wrBox .wr-k{font-size:14px;letter-spacing:.04em;color:var(--ac);font-weight:700;margin-bottom:14px}
 #wrBox .wr-big{font-family:Georgia,"Times New Roman",serif;font-size:min(34vw,150px);line-height:.95;font-weight:700;color:var(--ac);letter-spacing:-.02em;word-break:break-word}
@@ -5004,7 +5039,7 @@ function openPoker(){
   W=document.createElement('div'); W.id='pkBox';
   W.innerHTML=`<style>
 #pkBox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:125;background:radial-gradient(120% 70% at 50% -5%,#443122 0%,#1c1511 55%,#0f0b09 100%);color:#f1e6c8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
-#pkMain{position:absolute;inset:0;display:flex;flex-direction:column;max-width:470px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box;overflow-y:auto}
+#pkMain{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-width:470px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box;overflow-y:auto}
 #pkBox button{font:inherit;cursor:pointer;color:inherit}
 #pkBox .pk-hd{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
 #pkBox .pk-hd b{font-family:Georgia,serif;font-size:16px;color:#e3b85c}
@@ -5060,7 +5095,7 @@ function openPoker(){
 #pkBox .pk-btns{display:grid;grid-template-columns:1.4fr 1.4fr .8fr;gap:8px;margin-top:10px}
 #pkBox .pk-deck{font-size:11px;color:#b8a888;text-align:right;margin-top:4px}
 #pkBox .pk-tt{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;background:#000c;padding:8px 14px;border-radius:10px;font-size:13px;pointer-events:none;z-index:5;max-width:85%;text-align:center}
-#pkBox .pk-md{position:absolute;inset:0;background:rgba(10,6,4,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:4}
+#pkBox .pk-md{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(10,6,4,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:4}
 #pkBox .pk-card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#2a2019;border:2px solid #e3b85c;border-radius:18px;padding:18px;box-sizing:border-box}
 #pkBox .pk-card h3{margin:0 0 4px;font:700 24px Georgia,serif;color:#f4d98a}
 #pkBox .pk-card p{margin:6px 0;font-size:14px;line-height:1.45;color:#d8cba8}
@@ -5550,7 +5585,7 @@ function openDrift(){
 #drBox .dr-btn[disabled]{opacity:.4}
 #drBox .dr-btn .jb{position:absolute;left:0;bottom:0;height:3px;background:#5de6ff;width:0}
 #drBox .dr-log{font-size:11px;color:#9fb4ff;min-height:14px;margin-top:5px;line-height:1.3}
-#drBox .dr-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,5,12,.78);z-index:5;overflow:auto}
+#drBox .dr-ov{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,5,12,.78);z-index:5;overflow:auto}
 #drBox .dr-ov.bt{align-items:flex-end;background:linear-gradient(rgba(3,5,12,0) 20%,rgba(3,5,12,.92))}
 #drBox .dr-cd{width:100%;max-width:400px;background:#0d1530;border:3px solid #394a7a;box-shadow:0 0 0 3px #060914,0 0 0 5px #1d2a50;padding:16px;max-height:100%;overflow:auto;box-sizing:border-box}
 #drBox .dr-cd h3{margin:0 0 8px;font-size:20px;color:#5de6ff;letter-spacing:1px}
@@ -5722,7 +5757,7 @@ function openDrift(){
 
   /* ----- интерфейс ----- */
   let lastTop='', lastEn='', lastPn='', lastOv='', tip='', tipT=0, tipShown=false, raf=0, lastTs=0, dead=false;
-  const ovHost=document.createElement('div'); ovHost.style.cssText='position:absolute;inset:0;pointer-events:none'; stage.appendChild(ovHost);
+  const ovHost=document.createElement('div'); ovHost.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none'; stage.appendChild(ovHost);
   const sysName=id=>SYS[id]?SYS[id].n:id;
   function topHTML(){
     if(!G||ST==='menu'||ST==='over') return `<b style="color:#5de6ff;font-size:13px">Дальний рейс</b><span class="sp"></span><button class="dr-x" data-a="close" aria-label="Закрыть">×</button>`;
@@ -6140,7 +6175,7 @@ function openTavrika(){
 #tvBox .tv-dl p{margin:0 0 10px;font-size:15px;line-height:1.45}
 #tvBox .tv-op{display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border:2px solid #6b4f30;background:#33261a;font-size:14px}
 @media (orientation:landscape){#tvBox .tv-dl{left:50%;right:auto;transform:translateX(-50%);width:min(640px,calc(100% - 16px));padding:8px 12px}#tvBox .tv-dl p{font-size:14px;margin-bottom:6px}#tvBox .tv-op{padding:7px 12px;margin-top:4px}#tvBox .tv-top{padding:3px 10px}#tvBox .tv-q{padding:2px 10px}#tvBox .tv-joy{width:42%;height:75%}#tvBox .tv-act{width:72px;height:72px;bottom:14px}#tvBox .tv-mn{padding:10px 24px}}
-#tvBox .tv-mn{position:absolute;inset:0;background:rgba(11,15,11,.96);z-index:5;overflow:auto;padding:14px}
+#tvBox .tv-mn{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(11,15,11,.96);z-index:5;overflow:auto;padding:14px}
 #tvBox .tv-mn h3{margin:12px 0 6px;color:#e6c75a;font-size:16px}
 #tvBox .tv-mn p{margin:4px 0;font-size:14px;line-height:1.4}
 #tvBox .tv-sk{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
@@ -6158,7 +6193,7 @@ function openTavrika(){
 </style><div class="tv-top" id="tvTop"></div><div class="tv-q" id="tvQ"></div><div class="tv-st" id="tvSt"><canvas id="tvCv" width="${VW}" height="${VH}"></canvas><div class="tv-joy" id="tvJoy"></div><div class="tv-kn" id="tvKn"><i></i></div><button class="tv-act off" id="tvAct">—</button><button class="tv-atk" id="tvAtk">Удар</button><button class="tv-blk" id="tvBlk">Блок</button><div class="tv-bars"><div class="tv-b"><i id="tvHp"></i><span id="tvHpT"></span></div><div class="tv-b sp"><i id="tvSt"></i></div></div></div>`;
   document.body.appendChild(W);
   const cv=W.querySelector('#tvCv'), ctx=cv.getContext('2d'), st=W.querySelector('#tvSt'), topEl=W.querySelector('#tvTop'), qEl=W.querySelector('#tvQ'), joy=W.querySelector('#tvJoy'), kn=W.querySelector('#tvKn'), act=W.querySelector('#tvAct'), atkB=W.querySelector('#tvAtk'), blkB=W.querySelector('#tvBlk'), hpI=W.querySelector('#tvHp'), hpT=W.querySelector('#tvHpT'), stI=W.querySelector('#tvSt');
-  const overlay=document.createElement('div'); overlay.style.cssText='position:absolute;inset:0;pointer-events:none'; st.appendChild(overlay);
+  const overlay=document.createElement('div'); overlay.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none'; st.appendChild(overlay);
   const fit=()=>{ const w=st.clientWidth||innerWidth, h=st.clientHeight||innerHeight, k=Math.max(1.5,Math.min(5,Math.round(Math.min(w,h)/190*2)/2)), nw=Math.ceil(w/k), nh=Math.ceil(h/k); if(nw!==VW||nh!==VH){ VW=nw; VH=nh; cv.width=VW; cv.height=VH; } cv.style.width=(VW*k)+'px'; cv.style.height=(VH*k)+'px'; };
   window.addEventListener('resize',fit); let ro=null; try{ ro=new ResizeObserver(fit); ro.observe(st); }catch(e){}
   let menuOpen=false, lastTop='', lastQ='', lastOv=null, lastAct='', confirmReset=false;
@@ -6452,7 +6487,7 @@ function openTavrika(){
     const t=`<button class="tv-bt" data-m="exit" aria-label="Выйти">×</button><span>Монет <b>${S.coins}</b></span><span>Сыт<span class="tv-hg"><i style="width:${Math.round(S.hunger)}%"></i></span></span><span class="sp"></span><span>День ${dayNo()}, <b>${clock()}</b></span><button class="tv-bt" data-m="menu">Меню</button>`;
     if(t!==lastTop){ topEl.innerHTML=t; lastTop=t; }
     const q=objective(); if(q!==lastQ){ qEl.textContent=q; lastQ=q; }
-    let o=''; if(menuOpen) o=menuHTML(); else if(DLG) o=`<div data-o="-1" style="position:absolute;inset:0;pointer-events:auto"></div><div class="tv-dl" ${DLG.opts.length===1?'data-o="0"':''}><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4>${esc3(DLG.who)}</h4><button class="tv-bt" data-o="-1" aria-label="Закрыть">×</button></div><p>${esc3(DLG.text)}</p>`+DLG.opts.map((x,i)=>`<button class="tv-op" data-o="${i}">${DLG.opts.length>1?(i+1)+'. ':''}${esc3(x.t)}</button>`).join('')+`</div>`;
+    let o=''; if(menuOpen) o=menuHTML(); else if(DLG) o=`<div data-o="-1" style="position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:auto"></div><div class="tv-dl" ${DLG.opts.length===1?'data-o="0"':''}><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h4>${esc3(DLG.who)}</h4><button class="tv-bt" data-o="-1" aria-label="Закрыть">×</button></div><p>${esc3(DLG.text)}</p>`+DLG.opts.map((x,i)=>`<button class="tv-op" data-o="${i}">${DLG.opts.length>1?(i+1)+'. ':''}${esc3(x.t)}</button>`).join('')+`</div>`;
     if(toastT>0&&!DLG&&!menuOpen) o+=`<div class="tv-ts">${esc3(toastMsg)}</div>`;
     if(o!==lastOv){ overlay.innerHTML=o; lastOv=o; overlay.querySelectorAll('.tv-mn,.tv-dl,button').forEach(el=>el.style.pointerEvents='auto'); }
     const ne=(DLG||menuOpen)?null:nearest(); const lab=ne?labelOf(ne):'—'; if(lab!==lastAct){ act.textContent=lab; act.classList.toggle('off',!ne); lastAct=lab; }
@@ -6646,7 +6681,7 @@ function openTavrika(){
   pan.innerHTML='<h3>Настройки</h3><div id="setBody"></div><div id="setVer">Веб-версия</div>';
   document.body.appendChild(back); document.body.appendChild(pan);
   const body=pan.querySelector('#setBody');
-  ['btnTheme','btnSound','btnExport','btnCollage','btnBackup'].forEach(id=>{ const e=document.getElementById(id); if(e) body.appendChild(e); });
+  ['btnTheme','btnSound','btnExport','btnCollage','btnBackup','btnBackupDrive'].forEach(id=>{ const e=document.getElementById(id); if(e) body.appendChild(e); });
   const rf=document.getElementById('restoreFile'); if(rf&&rf.closest('label')) body.appendChild(rf.closest('label'));
   const set=on=>{ back.classList.toggle('on',on); pan.classList.toggle('on',on); g.classList.toggle('on',on); };
   g.addEventListener('click',()=>set(!pan.classList.contains('on')));
@@ -6748,8 +6783,8 @@ function renderDigital(){
     ${(d.coverData||d.coverUrl)?`<img class="dcover" data-dopen="${d.id}" src="${esc(d.coverData||d.coverUrl)}">`:`<div class="dcover ph">☁️</div>`}
     <div style="min-width:0;flex:1"><input data-df="title" data-id="${d.id}" value="${esc(d.title)}" style="width:100%;font-weight:700;font-size:15px;padding:6px 8px;border-radius:10px;border:1px solid transparent;background:var(--card2);color:var(--text)"><div class="meta">${esc(d.platform||'')} · ${esc(d.source||'')}${okYear(d.year)?' · '+d.year:''}${d.price?' · '+dfmt(d.price):''}${d.rawgName?' · RAWG: '+esc(d.rawgName):''}</div>
     ${(d.progress==='Пройдено'&&d.doneDate)?`<div class="meta">✅ Пройдено ${ruIso(d.doneDate)}</div>`:''}${rateTag(d)}
-    <div class="inline-edit"><select data-df="progress" data-id="${d.id}">${DST.map(o=>`<option value="${o}" ${d.progress===o?'selected':''}>${o||'Статус'}</option>`).join('')}</select>${rateSel(d,'data-df="rate"')}
-    <input type="number" data-df="price" data-id="${d.id}" placeholder="Цена" style="max-width:84px" value="${d.price!=null?esc(String(d.price)):''}"><input type="number" data-df="year" data-id="${d.id}" placeholder="Год" style="max-width:70px" value="${okYear(d.year)?d.year:''}"></div>
+    <div class="inline-edit wr" style="flex-wrap:wrap"><select data-df="progress" data-id="${d.id}">${DST.map(o=>`<option value="${o}" ${d.progress===o?'selected':''}>${o||'Статус'}</option>`).join('')}</select>${rateSel(d,'data-df="rate"')}
+    <input type="number" data-df="price" data-id="${d.id}" placeholder="Цена" style="flex:0 0 88px;min-width:88px" value="${d.price!=null?esc(String(d.price)):''}"><input type="number" data-df="year" data-id="${d.id}" placeholder="Год" style="flex:0 0 76px;min-width:76px" value="${okYear(d.year)?d.year:''}"></div>
     ${playRow(d,'data-df')}
     <div class="inline-edit"><select data-df="source" data-id="${d.id}">${DSRC.map(o=>`<option ${d.source===o?'selected':''}>${o}</option>`).join('')}</select>
     <select data-df="platform" data-id="${d.id}">${['PS5','PS4'].map(o=>`<option ${d.platform===o?'selected':''}>${o}</option>`).join('')}</select></div>
@@ -6804,6 +6839,83 @@ function initDigital(){
 </script>
 <script>
 (function(){
+const KEY='polka-consoles', $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TYPES=['Консоль','Геймпад','VR','Гарнитура','Камера','Накопитель','Зарядка','Другое'];
+const STATES=['Основная','Запасная','Сломана','Продана'];
+const PL={'Консоль':'Консоли','Геймпад':'Геймпады','Гарнитура':'Гарнитуры','Камера':'Камеры','Накопитель':'Накопители','Зарядка':'Зарядки'};
+const SUG=['PS4','PS4 Slim','PS4 Pro','PS5','PS5 Digital Edition','PS5 Slim','PS5 Pro','DualShock 4','DualSense','DualSense Edge','PS VR','PS VR2','Pulse 3D','PlayStation Portal','Станция зарядки DualSense'];
+let items=[], q='', tab='have';
+function load(){ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); items=Array.isArray(a)?a:[]; }catch(e){ items=[]; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(items)); return true; }catch(e){ const s=$('csBar'); if(s) s.insertAdjacentHTML('beforeend','<div class="meta" style="color:var(--danger)">Нет места в памяти, фото не сохранилось</div>'); return false; } }
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const ruD=iso=>String(iso||'').split('-').reverse().join('.');
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="8" rx="2"/><path d="M8 14h4"/><circle cx="16" cy="14" r=".9" fill="currentColor"/><path d="M8 10V6M16 10V6"/></svg>';
+function render(){
+  const list=$('csList'); if(!list) return;
+  const want=x=>x.want===true, have=items.filter(x=>!want(x)), wish=items.filter(want);
+  const c=$('cnt-consoles'); if(c) c.textContent=have.length;
+  $('csHave').textContent='Имеется ('+have.length+')'; $('csWant').textContent='Желаемое ('+wish.length+')';
+  $('csHave').classList.toggle('on',tab==='have'); $('csWant').classList.toggle('on',tab==='want');
+  const cur=tab==='want'?wish:have, act=have.filter(x=>x.state!=='Продана');
+  const sum=cur.reduce((a,x)=>a+(Number(x.price)||0),0);
+  $('csBar').innerHTML=cur.length?'<div class="meta">'+(tab==='want'?'Хочу: ':'Всего: ')+'<b>'+cur.length+'</b>'+(tab==='have'&&act.filter(x=>x.type==='Консоль').length?' · консолей '+act.filter(x=>x.type==='Консоль').length:'')+(sum?(tab==='want'?' · примерно ':' · потрачено ')+fmt(sum):'')+'</div>':'';
+  const f=cur.filter(x=>{ const s=(x.name+' '+x.type+' '+(x.color||'')).toLowerCase(); return !q||s.includes(q); });
+  if(!f.length){ list.innerHTML='<div class="empty">'+(cur.length?'Ничего не найдено':(tab==='want'?'Пока ничего не хочешь. Добавь консоль или аксессуар':'Пока пусто. Добавь консоль, геймпад или аксессуар'))+'</div>'; return; }
+  list.innerHTML=TYPES.filter(t=>f.some(x=>x.type===t)).map(t=>'<div class="cs-g">'+(PL[t]||t)+' ('+f.filter(x=>x.type===t).length+')</div>'
+    +f.filter(x=>x.type===t).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ru',{numeric:true})).map(x=>'<div class="card cs-card"><div class="row">'
+    +(x.photo?'<img class="cs-ph" data-open="'+x.id+'" src="'+E(x.photo)+'" alt="">':'<div class="cs-ph empty">'+ICON+'</div>')
+    +'<div style="min-width:0;flex:1"><div class="cs-name">'+E(x.name)+'</div>'
+    +'<div class="meta">'+(x.color?E(x.color):'')+(x.storage?(x.color?' · ':'')+E(x.storage):'')+(x.year&&!want(x)?((x.color||x.storage)?' · ':'')+E(x.year):'')+(x.price!=null&&x.price!==''?((x.color||x.storage||(x.year&&!want(x)))?' · ':'')+fmt(x.price):'')+'</div>'
+    +(want(x)?'':'<span class="tag"'+(x.state==='Сломана'?' style="color:var(--danger)"':'')+'>'+E(x.state||'Основная')+'</span>')
+    +(x.note?'<div class="meta" style="white-space:pre-wrap">'+E(x.note)+'</div>':'')
+    +'<div class="cs-act">'+(want(x)?'<button class="mv" data-got="'+x.id+'" style="background:var(--accent2);color:#06261f;font-weight:700">Куплено</button>':'')+'<button class="mv" data-edit="'+x.id+'">Изменить</button><button class="del" data-del="'+x.id+'" style="margin:0">Удалить</button></div></div></div></div>').join('')).join('');
+}
+function openForm(it){
+  const n=it||{type:'Консоль',state:'Основная',want:tab==='want'}; let photo=n.photo||null;
+  const w=document.createElement('div'); w.className='mback';
+  w.innerHTML='<div class="mbox cs-form"><h3>'+(it?'Изменить':'Новое устройство')+'</h3>'
+   +'<label>Тип</label><select id="cs_type">'+TYPES.map(t=>'<option'+(n.type===t?' selected':'')+'>'+t+'</option>').join('')+'</select>'
+   +'<label>Название или модель</label><input id="cs_name" list="cs_sug" value="'+E(n.name)+'" placeholder="PS5 Slim" autocomplete="off"><datalist id="cs_sug">'+SUG.map(s=>'<option value="'+E(s)+'">').join('')+'</datalist>'
+   +'<div class="two"><div><label>Цвет</label><input id="cs_color" value="'+E(n.color)+'" placeholder="Белая"></div><div><label>Память</label><input id="cs_storage" value="'+E(n.storage)+'" placeholder="1 ТБ"></div></div>'
+   +'<div class="two"><div><label>Год</label><input id="cs_year" type="number" value="'+E(n.year)+'"></div><div><label>Цена (примерно)</label><input id="cs_price" type="number" value="'+E(n.price)+'"></div></div>'
+   +'<div class="two"><div><label>Список</label><select id="cs_list"><option value="have"'+(n.want?'':' selected')+'>Имеется</option><option value="want"'+(n.want?' selected':'')+'>Желаемое</option></select></div><div id="cs_stw"><label>Состояние</label><select id="cs_state">'+STATES.map(t=>'<option'+((n.state||'Основная')===t?' selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'
+   +'<label>Заметка</label><textarea id="cs_note">'+E(n.note)+'</textarea>'
+   +'<label>Фото</label><input id="cs_photo" type="file" accept="image/*"><div class="meta" id="cs_pm" style="margin-top:4px">'+(photo?'Фото есть, выбери новое, чтобы заменить':'')+'</div>'
+   +'<div class="row"><button id="cs_cancel">Отмена</button><button class="ok" id="cs_ok">Сохранить</button></div></div>';
+  document.body.appendChild(w);
+  w.addEventListener('click',e=>{ if(e.target===w) w.remove(); });
+  $('cs_cancel').onclick=()=>w.remove();
+  const sw=()=>{ $('cs_stw').style.display=$('cs_list').value==='want'?'none':''; }; $('cs_list').onchange=sw; sw();
+  $('cs_photo').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ photo=await makeThumb(f,360,360,.78); $('cs_pm').textContent='Фото выбрано'; }catch(_){ $('cs_pm').textContent='Не удалось загрузить фото'; } };
+  $('cs_ok').onclick=()=>{
+    const name=$('cs_name').value.trim(); if(!name){ $('cs_name').focus(); return; }
+    const pr=$('cs_price').value, yr=$('cs_year').value;
+    const d={type:$('cs_type').value,name:name,color:$('cs_color').value.trim(),storage:$('cs_storage').value.trim(),year:yr===''?'':Number(yr),price:pr===''?null:Number(pr),want:$('cs_list').value==='want',state:$('cs_state').value,note:$('cs_note').value.trim(),photo:photo};
+    if(it) Object.assign(it,d); else items.push(Object.assign({id:nid(),added:Date.now()},d));
+    save(); w.remove(); render();
+  };
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='btnAddCs'){ openForm(null); return; }
+  if(e.target.id==='csHave'){ tab='have'; render(); return; }
+  if(e.target.id==='csWant'){ tab='want'; render(); return; }
+  const gt=e.target.closest&&e.target.closest('#csList [data-got]'); if(gt){ const it=items.find(x=>x.id===gt.dataset.got); if(it){ it.want=false; if(!it.year) it.year=new Date().getFullYear(); save(); tab='have'; render(); } return; }
+  const ed=e.target.closest&&e.target.closest('#csList [data-edit]'); if(ed){ const it=items.find(x=>x.id===ed.dataset.edit); if(it) openForm(it); return; }
+  const dl=e.target.closest&&e.target.closest('#csList [data-del]'); if(dl){
+    if(dl.dataset.arm){ items=items.filter(x=>x.id!==dl.dataset.del); save(); render(); return; }
+    dl.dataset.arm='1'; dl.textContent='Точно удалить?'; setTimeout(()=>{ if(dl.isConnected){ delete dl.dataset.arm; dl.textContent='Удалить'; } },3000); return; }
+  const op=e.target.closest&&e.target.closest('#csList [data-open]'); if(op){ const it=items.find(x=>x.id===op.dataset.open); if(!it||!it.photo) return;
+    const w=document.createElement('div'); w.className='mback'; w.style.background='rgba(0,0,0,.93)'; w.innerHTML='<div style="text-align:center;max-width:100%"><img src="'+E(it.photo)+'" style="max-width:100%;max-height:82vh;border-radius:10px"><div style="color:#fff;margin-top:8px;font-size:14px">'+E(it.name)+'</div></div>'; w.onclick=()=>w.remove(); document.body.appendChild(w); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='searchCs'){ q=e.target.value.toLowerCase().trim(); render(); } });
+load(); window.addEventListener('load',render); render();
+window._cs={items:()=>items,render:render};
+})();
+</script>
+<script>
+(function(){
 const KEY='polka-guides', $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const strip=h=>{ const d=document.createElement('div'); d.innerHTML=String(h||''); return (d.textContent||'').replace(/\s+/g,' ').trim(); };
@@ -6825,11 +6937,11 @@ async function findWiki(name){
   return null;
 }
 async function wikiList(w,name){
-  const terms=w.lang==='ru'?['прохождение','гайд','трофеи','секреты']:['walkthrough','guide','trophies','secrets'];
+  const terms=w.lang==='ru'?['прохождение','гайд','трофеи','секреты','локации','карта','места']:['walkthrough','guide','trophies','secrets','locations','map'];
   const seen={}, out=[];
   const runs=await Promise.all(terms.map(t=>jget(w.base+'/api.php?'+q({action:'query',list:'search',srsearch:t,srlimit:6,format:'json',origin:'*'})).catch(()=>null)));
   runs.forEach(j=>{ ((j&&j.query&&j.query.search)||[]).forEach(r=>{ if(!seen[r.pageid]){ seen[r.pageid]=1; out.push({title:r.title,snip:strip(r.snippet)}); } }); });
-  return out.slice(0,12);
+  return out.slice(0,16);
 }
 async function wikiText(base,title){
   let j=await jget(base+'/api.php?'+q({action:'query',prop:'extracts',explaintext:1,exsectionformat:'plain',redirects:1,titles:title,format:'json',origin:'*'}));
@@ -6871,16 +6983,14 @@ function reader(it){
 async function go(){
   const name=cleanTitle($('gdQ').value); if(!name) return; const my=++token; const st=$('gdSt'), res=$('gdRes');
   res.innerHTML=''; st.textContent='Ищу вики и статьи по игре…';
-  const yt=(s)=>'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' '+s);
-  const links='<div class="gd-h">Видео</div><div class="gd-links"><a class="mv" target="_blank" rel="noopener" href="'+yt('прохождение')+'">Прохождение</a><a class="mv" target="_blank" rel="noopener" href="'+yt('гайд платина трофеи')+'">Платина и трофеи</a><a class="mv" target="_blank" rel="noopener" href="'+yt('секреты и советы')+'">Секреты и советы</a></div>';
   const [about,w]=await Promise.all([ruWiki(name),findWiki(name)]);
   if(my!==token) return;
   let html='';
   if(about) html+='<div class="gd-h">Об игре</div><div class="gd-it"><div class="gd-t" data-about="1">'+E(about.title)+'<small>'+E(about.text.slice(0,220))+'…</small></div></div>';
   let list=[]; if(w){ st.textContent='Нашёл вики «'+w.name+'», ищу гайды…'; list=await wikiList(w,name); if(my!==token) return; }
   if(list.length) html+='<div class="gd-h">Гайды и прохождения'+(w.lang==='ru'?'':' (на английском: русской вики нет)')+'</div>'+list.map((x,i)=>'<div class="gd-it"><div class="gd-t" data-i="'+i+'">'+E(x.title)+'<small>'+E(x.snip.slice(0,150))+'</small></div></div>').join('');
-  st.textContent=(about||list.length)?'':'Статьи не нашлись. Видео ниже открываются в браузере.';
-  res.innerHTML=html+links;
+  st.textContent=(about||list.length)?'':'Ничего не нашлось. Попробуй название на английском или короче.';
+  res.innerHTML=html;
   res.onclick=e=>{ const a=e.target.closest('[data-about]'); if(a&&about){ reader({title:about.title,src:'Википедия',url:about.url,text:about.text}); return; }
     const b=e.target.closest('[data-i]'); if(b){ const x=list[+b.dataset.i]; reader({title:x.title,src:w.name+' (Fandom)',url:w.base+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_')),load:()=>wikiText(w.base,x.title)}); } };
 }
@@ -6903,6 +7013,7 @@ shelf:'<path d="M4 20V6a2 2 0 0 1 2-2h3v16M9 20V4m0 16h9a2 2 0 0 0 2-2V8a2 2 0 0
 digital:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18z"/>',
 wish:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
 stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+console:'<rect x="4" y="10" width="16" height="8" rx="2"/><path d="M8 14h4M8 10V6M16 10V6"/><circle cx="16" cy="14" r=".9" fill="currentColor"/>',
 guide:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
 calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
 games:'<path d="M7 8h10a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3.4.8L15 15H9l-1.6 1.8A2 2 0 0 1 4 16l-1-4a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3"/><circle cx="16" cy="11" r=".6"/>',

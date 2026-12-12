@@ -304,6 +304,41 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void shareFile(String name, String mime, String b64) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Моя полка");
+                final Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return;
+                OutputStream o = getContentResolver().openOutputStream(u);
+                if (o == null) return;
+                o.write(data);
+                o.close();
+                final String m = mime;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(m);
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "Сохранить копию"));
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(MainActivity.this, "Не удалось сохранить копию", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        }
+
+                @JavascriptInterface
         public void shareImage(String name, String b64) {
             try {
                 byte[] data = Base64.decode(b64, Base64.DEFAULT);
